@@ -1,8 +1,9 @@
 # data/
 
-Structured, source-of-truth data (YAML / JSON / CSV) for units, factions, and
-tokens. Cards and STLs are generated from here so a rules update is a data edit,
-not a manual re-layout.
+Structured, source-of-truth data for units, factions, and tokens. Cards and
+STLs are generated from here so a rules update is a data edit, not a manual
+re-layout.
 
-Statline fields, full rosters, and weapon/gear formats are **TBD from the
-rulebook** — see "Open questions" in `../CLAUDE.md`.
+- **`CodeBlade Characters.csv`** — one row per character (38 across 7 factions);
+  statline, equipment, and abilities. Previously used as an Inkscape data-merge
+  source. Column schema is documented under "Data model" in `../CLAUDE.md`.

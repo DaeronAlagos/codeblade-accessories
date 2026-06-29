@@ -50,8 +50,13 @@ CodeBlade is a cyberpunk skirmish/brawler wargame:
 - **Honour tokens** are the priority — they are handled constantly, in
   quantity (counts up to 20+ per player), and may be denominated (e.g. 1 / 5
   values) to reduce piece count.
-- Other markers to consider: objective markers, status/condition tokens,
-  activation/action markers, faction ID markers.
+- **Status/condition tokens** referenced by the character data (see
+  `data/CodeBlade Characters.csv`): **FLOW**, **HONOURED**, **DISHONOURED**,
+  **STUN**, **DOWNED**, **SPOTTED**, **HIDDEN**, **IN CYBERSPACE**,
+  **DISCONNECTED**, **DEPLETED**, **POWERED UP**. Also AR Shield / HIDDEN
+  bubble markers.
+- Other markers to consider: objective markers, activation/action markers,
+  faction ID markers.
 - Design goals: legible at a glance, stackable/poker-chip-friendly, fast to
   print without supports where possible, distinguishable by shape *and* color
   (don't rely on color alone).
@@ -59,11 +64,13 @@ CodeBlade is a cyberpunk skirmish/brawler wargame:
   (~20–30mm) and tabletop footprint small (2'×2' board is crowded).
 
 ### Unit cards
-- One card per character/unit; group by faction.
-- A card should contain (exact stat names TBD from rulebook — see Open
-  questions): unit name, faction, point/Honour cost, the relevant
-  Kinetic/Hacking/Stealth values, health/wounds, movement, weapon profile(s),
-  gear/gadgets, special abilities, and the CodeBlade ability.
+- One card per character/unit; group by faction. 38 characters across 7
+  factions, sourced from `data/CodeBlade Characters.csv` (see Data model below).
+- A card contains: character name, faction, Personal Honour (PH), the statline
+  (Move / Kinetic / Stealth / Hacking), up to 3 equipment profiles, and up to 4
+  abilities (the last of which is the CodeBlade `CB` once-per-game ability).
+- This deck was previously generated with **Inkscape** using the CSV as a data
+  source (data merge). The CSV column layout reflects that workflow.
 - Standard print sizes to target: poker (2.5"×3.5") and/or tarot
   (2.75"×4.75"). Decide one canonical size before generating the deck.
 
@@ -80,17 +87,42 @@ CodeBlade is a cyberpunk skirmish/brawler wargame:
 
 (Adjust as the toolchain is chosen — directories are created on demand.)
 
+## Data model
+
+Source of truth for cards: `data/CodeBlade Characters.csv` — one row per
+character (38 rows). Columns:
+
+| Column | Meaning |
+|---|---|
+| `file_name` | kebab-case id / slug (faction-prefixed: `is-`, `nu-`, `sl-`, `co-`, `on-`, `sy-`, `fr-`) |
+| `faction` | one of the 7 factions |
+| `character` | display name |
+| `personal_honour` | PH stat (0–3) |
+| `move`, `kinetic`, `stealth`, `hacking` | the four statline values |
+| `equipment_1..3` + `eq_*_1..3` | up to 3 equipment profiles |
+| `ability_1..4` + `ab_*_1..4` | up to 4 abilities (last is the `CB` CodeBlade) |
+
+Each equipment/ability block is `name / type / domain / range / diff / effect`:
+
+- **type** (`*_type_*`): `Opp.` Opposed · `React` Reaction · `Chal.` Challenge ·
+  `Auto` Automatic · `CB` CodeBlade (once-per-game)
+- **domain** (`*_domain_*`): `K` Kinetic · `H` Hacking · `S` Stealth · `M` Movement
+- **range** (`*_range_*`): `R n` ranged (inches) · `M n` melee · `B n` bubble ·
+  `Self` · `-`
+- **diff** (`*_diff_*`): difficulty modifier (e.g. `+2`, `+0`, `-1`), `Auto`, or `-`
+- **effect** (`*_effect_*`): free text (may grant/remove status tokens)
+
+Roster size per faction: Iron Samurai 5, Neon Underground 5, Slummers 6,
+Compliance Officers 5, ONI 5, The Syndicate 6, Freelancers 6.
+
 ## Open questions / to confirm
 
-These could not be confirmed from the public site and should be filled in from
-the official rulebook before generating final cards:
-
-- Exact unit **statline** fields and their names/ranges.
-- The full **roster of units** per faction (and their costs).
-- **Weapon/gear profile** format.
 - Whether tokens beyond Honour have official **shapes/iconography** to match.
 - Any **licensing/usage** constraints on official names, logos, and artwork
   for redistribution.
+- Card **artwork/portraits** per character (the CSV carries stats/text only).
+- Reconcile minor data typos in the CSV (e.g. "Lethat", "Serup") against the
+  rulebook before final printing.
 
 ## Working notes
 
