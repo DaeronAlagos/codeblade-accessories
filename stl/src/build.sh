@@ -1,11 +1,13 @@
 #!/usr/bin/env bash
-# Build double-sided CodeBlade status token STLs from the source SVG icons.
+# Build CodeBlade token STLs from the source SVG icons.
 #
-# For each status pairing this:
-#   1. Pre-processes both icon SVGs (Inkscape: strokes -> filled paths, union)
-#      so OpenSCAD can import them as solid geometry.
-#   2. Renders an STL via src/token.scad (one status per face).
-#   3. Renders a preview PNG.
+# Produces:
+#   - 5 double-sided round status tokens (src/token.scad), one status per face.
+#   - 1 hexagonal single-sided HONOUR token (src/honour.scad).
+#
+# For each icon it pre-processes the SVG (Inkscape: strokes -> filled paths,
+# union, simplify) so OpenSCAD can import it as solid geometry, then renders an
+# STL plus a preview PNG.
 #
 # Outputs: STLs in stl/ ; processed SVGs + previews in stl/build/ (gitignored).
 # Requires: inkscape, openscad on PATH.
@@ -18,10 +20,11 @@ BUILD="$STL_DIR/build"
 PROC="$BUILD/svg"
 OUT="$STL_DIR"
 SCAD="$SCRIPT_DIR/token.scad"
+HONOUR_SCAD="$SCRIPT_DIR/honour.scad"
 
 mkdir -p "$PROC"
 
-# Status pairings — one face each. (Honour token is excluded: special shape.)
+# Status pairings — one face each. (Honour is built separately below.)
 pairs=(
   "flow:stun"
   "honoured:dishonoured"
@@ -74,5 +77,15 @@ for p in "${pairs[@]}"; do
     --camera=0,0,0,58,0,30,36 --projection=perspective \
     "${args[@]}" "$SCAD" >/dev/null 2>&1
 done
+
+# HONOUR token — special hexagonal, single-sided shape (src/honour.scad).
+echo "==> honour"
+preprocess honour
+read -r hw hh < <(dims honour)
+hargs=( -D "icon_svg=\"../build/svg/honour.svg\"" -D "icon_w=$hw" -D "icon_h=$hh" )
+openscad -o "$OUT/honour.stl" "${hargs[@]}" "$HONOUR_SCAD" >/dev/null 2>&1
+openscad -o "$BUILD/honour.png" --imgsize=500,500 \
+  --camera=0,0,0,58,0,30,82 --projection=perspective \
+  "${hargs[@]}" "$HONOUR_SCAD" >/dev/null 2>&1
 
 echo "Done. STLs in $OUT/ ; previews in $BUILD/"
