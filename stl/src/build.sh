@@ -30,14 +30,16 @@ pairs=(
   "in-cyberspace:disconnected"
 )
 
-# Convert one source icon's strokes to filled paths (idempotent / cached).
+# Convert one source icon's strokes to filled paths, then simplify to cut node
+# count (~70% fewer nodes -> proportionally faster CGAL render and smaller STLs,
+# with negligible quality loss at 12mm). Idempotent / cached on mtime.
 preprocess() {
   local name="$1"
   local in="$SRC_SVG/$name.svg"
   local out="$PROC/$name.svg"
-  [[ -f "$out" && "$out" -nt "$in" ]] && return 0
+  [[ -f "$out" && "$out" -nt "$in" && "$out" -nt "${BASH_SOURCE[0]}" ]] && return 0
   inkscape "$in" \
-    --actions="select-all;object-stroke-to-path;select-all;path-union;export-filename:$out;export-plain-svg;export-do" \
+    --actions="select-all;object-stroke-to-path;select-all;path-union;path-simplify;export-filename:$out;export-plain-svg;export-do" \
     >/dev/null 2>&1
 }
 

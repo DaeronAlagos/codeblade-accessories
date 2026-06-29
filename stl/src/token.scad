@@ -17,11 +17,13 @@
 
 /* [Dimensions] */
 diameter     = 12;    // token diameter (mm)
-total_th     = 3.0;   // overall token thickness, lip-tip to lip-tip (mm)
+total_th     = 2.0;   // overall token thickness, lip-tip to lip-tip (mm)
 lip_w        = 0.7;   // radial width of the edge lip (mm)
 lip_h        = 0.35;  // height the lip rises above each face (mm)
 emboss_h     = 0.4;   // height the icon emboss rises above each face (mm)
 icon_margin  = 0.4;   // clearance between icon and the inner edge of the lip (mm)
+icon_grow    = 0.06;  // grow icon outline (mm): cleans self-intersections so
+                      // CGAL keeps the emboss, and thickens the finest strokes
 
 /* [Icons] */
 // Paths are resolved relative to THIS file (src/), not the working directory.
@@ -38,7 +40,8 @@ $fn = 64;
 // ---- derived ----
 r       = diameter / 2;
 core_th = total_th - 2*emboss_h;            // core so emboss tips define total_th
-eps     = 0.01;                             // fuse overlap to avoid coincident faces
+eps     = 0.1;                              // fuse overlap so emboss/lip merge
+                                            // volumetrically into the core (one solid)
 avail_d = diameter - 2*lip_w - 2*icon_margin;  // diameter available to the icon
 
 // Uniform scale so the icon's bounding-box diagonal == avail_d.
@@ -62,8 +65,12 @@ module lip_ring() {
 module icon(svg, w, h, flip = false) {
     raise(emboss_h)
         mirror([flip ? 1 : 0, 0, 0])
-            scale(fit_scale(w, h))
-                import(svg, center = true);
+            // offset() in token-space: Clipper re-polygonizes the messy import
+            // into clean simple polygons (so CGAL keeps it) and grows the
+            // finest strokes a touch for printability.
+            offset(delta = icon_grow)
+                scale(fit_scale(w, h))
+                    import(svg, center = true);
 }
 
 module face(svg, w, h, flip = false) {
