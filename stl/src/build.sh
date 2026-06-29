@@ -42,7 +42,7 @@ preprocess() {
   local out="$PROC/$name.svg"
   [[ -f "$out" && "$out" -nt "$in" && "$out" -nt "${BASH_SOURCE[0]}" ]] && return 0
   inkscape "$in" \
-    --actions="select-all;object-stroke-to-path;select-all;path-union;path-simplify;export-filename:$out;export-plain-svg;export-do" \
+    --actions="select-all;object-stroke-to-path;select-all;path-union;path-simplify;export-area-drawing;export-filename:$out;export-plain-svg;export-do" \
     >/dev/null 2>&1
 }
 

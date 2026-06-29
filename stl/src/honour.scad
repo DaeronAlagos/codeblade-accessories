@@ -28,15 +28,20 @@ icon_h   = 246.86264;
 $fn = 64;
 
 // ---- derived ----
-R       = across_corners / 2;               // hex circumradius
-core_th = total_th - emboss_h;              // back-to-top-face thickness
-eps     = 0.1;                              // fuse overlap (emboss/lip into core)
-apothem = R * cos(30);                      // hex inradius (center to edge)
-// Icon fits within the inscribed circle of the inner (post-lip) hexagon, so it
-// never crosses the flat edges regardless of aspect ratio.
-avail_d = 2 * (apothem - lip_w - icon_margin);
+R          = across_corners / 2;            // hex circumradius
+core_th    = total_th - emboss_h;           // back-to-top-face thickness
+eps        = 0.1;                           // fuse overlap (emboss/lip into core)
+clip_inset = lip_w + icon_margin;           // icon may fill to here, inside the lip
+clip_pt    = R - clip_inset / cos(30);      // point-to-point half-width of that area
 
-function fit_scale(w, h) = avail_d / sqrt(w*w + h*h);
+// Fill the icon's WIDTH out to the clip area (honour art is wider than tall);
+// any overflow past the inner hexagon is trimmed by clip() for a framed look,
+// so the emboss reaches right up to the lip without poking through the slants.
+function fit_scale(w, h) = 2 * clip_pt / w;
+
+module clip() {
+    offset(delta = -clip_inset) hexagon(R);
+}
 
 module hexagon(rad) {
     circle(r = rad, $fn = 6);
@@ -59,13 +64,16 @@ module lip_ring() {
 
 module icon() {
     raise(emboss_h)
-        // Round-join offset (offset(r=...), not delta=...): re-polygonizes the
-        // self-intersecting honour outline into a clean, closed region so CGAL
-        // accepts it. delta=/miter joins spike to huge spurious geometry on this
-        // icon's near-degenerate segments; round joins cannot.
-        offset(r = icon_grow)
-            scale(fit_scale(icon_w, icon_h))
-                import(icon_svg, center = true);
+        intersection() {
+            // Round-join offset (offset(r=...), not delta=...): re-polygonizes the
+            // self-intersecting honour outline into a clean, closed region so CGAL
+            // accepts it. delta=/miter joins spike to huge spurious geometry on
+            // this icon's near-degenerate segments; round joins cannot.
+            offset(r = icon_grow)
+                scale(fit_scale(icon_w, icon_h))
+                    import(icon_svg, center = true);
+            clip();
+        }
 }
 
 module honour_token() {
