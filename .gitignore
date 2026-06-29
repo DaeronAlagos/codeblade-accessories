@@ -5,6 +5,9 @@
 /stl/**/*.stl
 !/stl/src/**
 
+# Token build intermediates (processed SVGs + preview renders)
+/stl/build/
+
 # Generated printable cards (keep templates/data in /cards/src and /data)
 /cards/*.pdf
 /cards/*.png
