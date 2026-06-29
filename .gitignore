@@ -1,0 +1,33 @@
+# Generated artifacts (reproducible from source in */src and /data)
+
+# Exported STL tokens (keep sources in /stl/src)
+/stl/*.stl
+/stl/**/*.stl
+!/stl/src/**
+
+# Generated printable cards (keep templates/data in /cards/src and /data)
+/cards/*.pdf
+/cards/*.png
+/cards/*.svg
+/cards/**/*.pdf
+/cards/**/*.png
+/cards/**/*.svg
+!/cards/src/**
+
+# Build / scratch output
+/build/
+/dist/
+/out/
+/tmp/
+
+# OpenSCAD / CAD scratch
+*.csg
+*.deps
+
+# OS / editor cruft
+.DS_Store
+Thumbs.db
+*.swp
+*~
+.vscode/
+.idea/
