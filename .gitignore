@@ -24,6 +24,9 @@
 *.csg
 *.deps
 
+# Claude Code session/config
+/.claude/
+
 # OS / editor cruft
 .DS_Store
 Thumbs.db
