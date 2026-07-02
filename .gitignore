@@ -12,6 +12,7 @@
 /cards/*.pdf
 /cards/*.png
 /cards/*.svg
+/cards/*.html
 /cards/**/*.pdf
 /cards/**/*.png
 /cards/**/*.svg

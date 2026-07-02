@@ -1,0 +1,154 @@
+/* CodeBlade unit cards — MTG/poker size, double-sided.
+   Gritty cyberpunk HUD theme: dark base, neon faction glow, scanline+noise
+   texture, chamfered/hex geometry (no rounded corners anywhere).
+   Drop a display face into ../assets/ and point --cond at it for more flavour. */
+:root{
+  --font: "Noto Sans", "Liberation Sans", sans-serif;
+  --cond: "Nimbus Sans Narrow", "Noto Sans", sans-serif;
+
+  --bg:    #0c0e12;     /* card base */
+  --panel: #14181f;     /* inset panels */
+  --ink:   #e6eaf0;     /* primary text */
+  --mut:   #8a93a3;     /* labels / muted */
+  --hair:  #2a3038;     /* faint divider */
+
+  /* angled corner cut sizes */
+  --cut:    2.6mm;      /* card frame */
+  --cut-sm: 1.4mm;      /* panels */
+  --cut-xs: 0.8mm;      /* chips */
+
+  --chamfer:    polygon(var(--cut) 0,100% 0,100% calc(100% - var(--cut)),calc(100% - var(--cut)) 100%,0 100%,0 var(--cut));
+  --chamfer-sm: polygon(0 0,calc(100% - var(--cut-sm)) 0,100% var(--cut-sm),100% 100%,var(--cut-sm) 100%,0 calc(100% - var(--cut-sm)));
+  --chamfer-xs: polygon(var(--cut-xs) 0,100% 0,100% calc(100% - var(--cut-xs)),calc(100% - var(--cut-xs)) 100%,0 100%,0 var(--cut-xs));
+  --hex: polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%);
+
+  /* scanline overlay (sits atop the photographic card background) */
+  --scan: repeating-linear-gradient(0deg,rgba(255,255,255,.025) 0 0.12mm,transparent 0.12mm 0.6mm);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+
+/* ---- card frame -------------------------------------------------- */
+.card{
+  width:63mm;height:88mm;position:relative;overflow:hidden;
+  background:var(--bg);color:var(--ink);font-family:var(--font);
+  display:flex;flex-direction:column;
+}
+.card.front{padding:3mm;gap:.9mm}
+/* neon HUD frame drawn as a chamfered ring inset from the trim edge */
+.card::before{content:"";position:absolute;inset:1mm;background:var(--faction);
+  clip-path:var(--chamfer);filter:drop-shadow(0 0 1.2mm var(--faction))}
+.card::after{content:"";position:absolute;inset:1.35mm;clip-path:var(--chamfer);
+  background:
+    radial-gradient(120% 80% at 50% -10%,color-mix(in srgb,var(--faction) 20%,transparent),transparent 55%),
+    var(--scan),
+    linear-gradient(180deg,rgba(7,9,13,.74),rgba(5,7,10,.86)),
+    url("src/card-bg.jpg") center/cover no-repeat,
+    #0a0c10;
+  background-blend-mode:screen,normal,normal,normal,normal}
+.card>*{position:relative;z-index:1}
+
+/* ---- header ------------------------------------------------------ */
+.head{display:flex;align-items:center;gap:1.8mm;
+  border-bottom:0.3mm solid var(--faction);padding:1mm 1.2mm 1.2mm;
+  clip-path:var(--chamfer-sm);
+  background:linear-gradient(180deg,rgba(6,8,12,.55),rgba(6,8,12,.66));
+  box-shadow:0 0.3mm 1.2mm color-mix(in srgb,var(--faction) 50%,transparent)}
+.title{flex:1;min-width:0}
+.title h1{font-family:var(--cond);font-size:3.5mm;line-height:1;font-weight:700;
+  text-transform:uppercase;letter-spacing:.02em;color:#fff;
+  text-shadow:0 0 1mm color-mix(in srgb,var(--faction) 70%,transparent)}
+.title .faction{font-size:1.95mm;letter-spacing:.26em;text-transform:uppercase;
+  color:var(--faction);font-weight:700;margin-top:.6mm;
+  text-shadow:0 0 0.4mm #000,0 0 0.9mm rgba(0,0,0,.95)}
+
+/* ---- hex stats --------------------------------------------------- */
+.statline{display:flex;gap:1mm;justify-content:space-between}
+.stat{--c:#333;width:11mm;height:11.8mm;flex:0 0 auto;position:relative;
+  clip-path:var(--hex);background:linear-gradient(160deg,var(--c),color-mix(in srgb,var(--c) 55%,#000));
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  filter:drop-shadow(0 0 0.9mm color-mix(in srgb,var(--c) 75%,transparent))}
+.stat .slab{font-size:1.75mm;font-weight:700;letter-spacing:.06em;
+  color:var(--tc,#fff);opacity:.88}
+.stat .sval{font-family:var(--cond);font-size:5.2mm;font-weight:700;line-height:1;
+  color:var(--tc,#fff);text-shadow:0 0 0.6mm rgba(0,0,0,.35)}
+.head .ph{width:11mm;height:11.8mm}
+
+/* ---- blocks (equipment / abilities) ----------------------------- */
+.block{display:flex;flex-direction:column;min-height:0;flex:0 0 auto}
+.block h2{font-family:var(--cond);font-size:1.95mm;line-height:1;letter-spacing:.24em;
+  text-transform:uppercase;color:#0a0c10;font-weight:700;align-self:flex-start;
+  display:flex;align-items:center;min-height:3mm;
+  background:var(--faction);padding:0 3.2mm 0 1.3mm;margin-bottom:.5mm;
+  clip-path:polygon(0 0,100% 0,calc(100% - 1.6mm) 100%,0 100%);
+  filter:drop-shadow(0 0 0.8mm color-mix(in srgb,var(--faction) 60%,transparent))}
+.profiles{display:flex;flex-direction:column;gap:.7mm}
+
+/* a single equipment/ability row — chamfered HUD panel w/ neon edge bar.
+   Fixed height so every box reads the same, whatever the row count. */
+.profile{--accent:#888;flex:0 0 auto;height:10.6mm;display:flex;gap:1.2mm;
+  align-items:stretch;overflow:hidden;
+  padding:.7mm 1.1mm .7mm 1.6mm;clip-path:var(--chamfer-sm);
+  background:
+    linear-gradient(90deg,var(--accent) 0 0.7mm,transparent 0.7mm),
+    linear-gradient(180deg,rgba(23,28,36,.74),rgba(17,21,27,.74));
+  box-shadow:inset 0 0 0 0.2mm var(--hair)}
+.ptext{flex:1;min-width:0;display:flex;flex-direction:column;gap:.3mm}
+.pname{font-weight:700;font-size:2.1mm;line-height:1.05;color:#fff;
+  text-shadow:0 0 0.6mm color-mix(in srgb,var(--accent) 60%,transparent)}
+.peffect{font-size:1.55mm;line-height:1.12;color:#c2c9d4}
+.empty{height:10.6mm;flex:0 0 auto;display:flex;align-items:center;justify-content:center;
+  color:#3a424d;font-family:var(--cond);letter-spacing:.3em;clip-path:var(--chamfer-sm);
+  background:linear-gradient(180deg,rgba(20,24,31,.72),rgba(15,19,26,.72));
+  box-shadow:inset 0 0 0 0.2mm var(--hair)}
+
+/* the TYPE/DOM/RNG/DIFF chip cluster */
+.chips{display:grid;grid-template-columns:repeat(2,8.6mm);grid-auto-rows:4mm;
+  gap:.5mm;flex:0 0 auto;align-content:center}
+.chip{background:linear-gradient(180deg,#1c222b,#10141a);clip-path:var(--chamfer-xs);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  gap:.25mm;padding:.35mm 0;line-height:1;
+  box-shadow:inset 0 0 0 0.2mm var(--hair)}
+.chip .clab{font-size:1.4mm;letter-spacing:.06em;color:var(--mut);font-weight:700}
+.chip .cval{font-size:2.15mm;font-weight:700;color:#eef2f7}
+.chip.dom{background:linear-gradient(160deg,var(--dom),color-mix(in srgb,var(--dom) 60%,#000));
+  box-shadow:inset 0 0 0 0.2mm color-mix(in srgb,var(--dom) 70%,#000)}
+.chip.dom .clab{color:var(--tc,#fff);opacity:.82}
+.chip.dom .cval{color:var(--tc,#fff)}
+
+/* ---- back -------------------------------------------------------- */
+.card.back{justify-content:flex-start;padding:3mm;gap:0}
+.card.back .art{flex:1;min-height:0;margin-bottom:2mm;position:relative;
+  clip-path:polygon(0 0,100% 0,100% calc(100% - 5mm),calc(100% - 5mm) 100%,0 100%);
+  background:
+    radial-gradient(100% 70% at 50% 0,color-mix(in srgb,var(--faction) 28%,transparent),transparent 65%),
+    linear-gradient(180deg,rgba(8,10,14,.12),rgba(8,10,14,.42)),
+    url("src/card-bg.jpg") center/cover no-repeat,
+    #0b0e13;
+  background-blend-mode:screen,normal,normal,normal;
+  box-shadow:inset 0 0 0 0.3mm var(--faction);
+  display:flex;align-items:center;justify-content:center}
+.card.back .art span{font-family:var(--cond);letter-spacing:.5em;color:#39414c;font-size:3.2mm}
+.card.back .plate{align-self:stretch;margin-bottom:2mm;padding:1.2mm 1.4mm;
+  clip-path:var(--chamfer-sm);
+  background:linear-gradient(180deg,rgba(6,8,12,.90),rgba(6,8,12,.97));
+  border-left:0.6mm solid var(--faction)}
+.card.back .brand{font-size:2.1mm;letter-spacing:.34em;text-transform:uppercase;
+  color:var(--faction);font-weight:700;margin-bottom:.4mm;
+  text-shadow:0 0 0.4mm #000,0 0 1mm rgba(0,0,0,.95)}
+.card.back h1{font-family:var(--cond);text-transform:uppercase;font-size:4.6mm;
+  font-weight:700;line-height:1;color:#fff;
+  text-shadow:0 0 0.5mm #000,0 0 1.4mm rgba(0,0,0,.9),0 0 2mm color-mix(in srgb,var(--faction) 55%,transparent)}
+.cb{padding:1.6mm;clip-path:var(--chamfer-sm);background:linear-gradient(180deg,#1a1710,#0f0c07);
+  box-shadow:inset 0 0 0 0.3mm #f5c542}
+.cb-label{font-family:var(--cond);font-size:2.05mm;letter-spacing:.2em;text-transform:uppercase;
+  color:#f5c542;font-weight:700;margin-bottom:1.2mm;text-shadow:0 0 1mm rgba(245,197,66,.6)}
+.cb .profile{height:auto;min-height:17mm;box-shadow:inset 0 0 0 0.2mm rgba(245,197,66,.35)}
+.cb.none{color:#6b7280;text-align:center;font-style:italic;
+  clip-path:var(--chamfer-sm);box-shadow:inset 0 0 0 0.25mm var(--hair);padding:3mm}
+
+/* ---- output modes ----------------------------------------------- */
+body.screen{background:#1a1c20;padding:8mm;display:flex;flex-wrap:wrap;gap:6mm;align-items:flex-start}
+body.screen .pair{display:flex;gap:2mm;box-shadow:0 1mm 5mm rgba(0,0,0,.6)}
+
+@page{size:63mm 88mm;margin:0}
+body.print .page{width:63mm;height:88mm;page-break-after:always;overflow:hidden}
