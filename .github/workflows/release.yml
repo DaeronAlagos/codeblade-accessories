@@ -1,0 +1,97 @@
+name: build-and-release
+
+# Build every unit-card PNG and every token STL, then attach them to a GitHub
+# Release as a single zip. Pushing a v* tag publishes the Release; a manual
+# (workflow_dispatch) run is a dry run that only uploads build artifacts.
+
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  cards:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install card deps (poppler + fonts)
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            poppler-utils fonts-noto-core fonts-liberation fonts-urw-base35
+          sudo fc-cache -f
+
+      - name: Build cards (HTML -> PDF via preinstalled google-chrome-stable)
+        run: bash cards/src/build.sh
+
+      - name: Export per-card PNGs
+        run: python3 cards/src/export-card-pngs.py
+
+      - name: Stage card assets
+        run: |
+          mkdir -p out
+          cp cards/*-front.png cards/*-back.png cards/cards.pdf out/
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: cards
+          path: out/
+          if-no-files-found: error
+
+  tokens:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install token deps (openscad + inkscape + headless GL)
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            openscad inkscape xvfb libgl1-mesa-dri libglu1-mesa
+
+      - name: Build STLs (xvfb provides a display for inkscape + openscad GL)
+        env:
+          QT_QPA_PLATFORM: xcb
+        run: xvfb-run -a --server-args="-screen 0 1280x1024x24" bash stl/src/build.sh
+
+      - name: Stage token assets
+        run: |
+          mkdir -p out
+          cp stl/*.stl out/
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: tokens
+          path: out/
+          if-no-files-found: error
+
+  release:
+    needs: [cards, tokens]
+    if: startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: dist            # -> dist/cards/*, dist/tokens/*
+
+      - name: Bundle into one zip and publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          TAG="$GITHUB_REF_NAME"
+          ZIP="codeblade-accessories-$TAG.zip"
+          zip -j "$ZIP" dist/cards/*.png dist/cards/cards.pdf dist/tokens/*.stl
+          gh release view "$TAG" >/dev/null 2>&1 \
+            || gh release create "$TAG" --verify-tag \
+                 --title "CodeBlade accessories $TAG" \
+                 --notes "Automated build: printable card PNGs (front/back), the print-ready card PDF, and token STLs — all in one zip. Fan-made, unofficial."
+          gh release upload "$TAG" "$ZIP" --clobber
