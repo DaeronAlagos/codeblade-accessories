@@ -86,12 +86,13 @@ jobs:
       - name: Bundle into one zip and publish
         env:
           GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
         run: |
           TAG="$GITHUB_REF_NAME"
           ZIP="codeblade-accessories-$TAG.zip"
           zip -j "$ZIP" dist/cards/*.png dist/cards/cards.pdf dist/tokens/*.stl
-          gh release view "$TAG" >/dev/null 2>&1 \
-            || gh release create "$TAG" --verify-tag \
+          gh release view "$TAG" --repo "$REPO" >/dev/null 2>&1 \
+            || gh release create "$TAG" --repo "$REPO" --verify-tag \
                  --title "CodeBlade accessories $TAG" \
                  --notes "Automated build: printable card PNGs (front/back), the print-ready card PDF, and token STLs — all in one zip. Fan-made, unofficial."
-          gh release upload "$TAG" "$ZIP" --clobber
+          gh release upload "$TAG" "$ZIP" --repo "$REPO" --clobber
